@@ -94,10 +94,10 @@ class BeritaCard extends StatelessWidget {
                     berita.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryDark,
+                      color: AppTheme.headingColor(context),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -105,7 +105,10 @@ class BeritaCard extends StatelessWidget {
                     berita.excerpt.isNotEmpty ? berita.excerpt : berita.content,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppTheme.subtitleColor(context),
+                    ),
                   ),
                 ],
               ),

@@ -7,6 +7,7 @@ import '../cubits/berita_cubit.dart';
 import '../cubits/dashboard_cubit.dart';
 import '../models/dashboard_model.dart';
 import '../widgets/berita_card.dart';
+import '../widgets/sync_status_bar.dart';
 import 'berita_page.dart';
 import 'bukti_page.dart';
 import 'edukasi_darurat_pages.dart';
@@ -40,20 +41,21 @@ class BerandaPage extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: [
           _buildHeader(user?.name),
+          const SyncStatusBar(),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (user == null) _buildGuestBanner(),
+                if (user == null) _buildGuestBanner(context),
                 _buildStatsSection(context),
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   'Layanan Utama Anpundung',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryDark,
+                    color: AppTheme.headingColor(context),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -62,12 +64,12 @@ class BerandaPage extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Berita Anti-Pungli Terbaru',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.primaryDark,
+                        color: AppTheme.headingColor(context),
                       ),
                     ),
                     TextButton(
@@ -171,22 +173,23 @@ class BerandaPage extends StatelessWidget {
     );
   }
 
-  Widget _buildGuestBanner() {
+  Widget _buildGuestBanner(BuildContext context) {
+    final tintText = AppTheme.headingColor(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.softBlue,
+        color: AppTheme.softTint(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline_rounded, color: AppTheme.primaryDark),
+          Icon(Icons.info_outline_rounded, color: tintText),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Text(
               'Masuk dengan akun Anda untuk membuat laporan pungli dan mengunggah bukti.',
-              style: TextStyle(fontSize: 12.5, color: AppTheme.primaryDark),
+              style: TextStyle(fontSize: 12.5, color: tintText),
             ),
           ),
           TextButton(onPressed: onOpenLogin, child: const Text('Login')),
@@ -214,12 +217,12 @@ class BerandaPage extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Statistik Laporan Kota Bandung',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryDark,
+                    color: AppTheme.headingColor(context),
                   ),
                 ),
                 if (state is DashboardLoading)
@@ -348,10 +351,10 @@ class BerandaPage extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.primaryDark,
+                      color: AppTheme.headingColor(context),
                     ),
                   ),
                 ],
@@ -439,7 +442,7 @@ class _StatTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: color.withValues(alpha: 0.25)),
         ),
@@ -456,7 +459,10 @@ class _StatTile extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
+              style: TextStyle(
+                fontSize: 11,
+                color: AppTheme.subtitleColor(context),
+              ),
             ),
           ],
         ),

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../models/laporan_model.dart';
 import '../models/upload_file_data.dart';
 import '../services/api_service.dart';
+import '../services/local_db.dart';
 
 sealed class LaporanState {
   const LaporanState();
@@ -20,11 +21,17 @@ class LaporanLoaded extends LaporanState {
   final List<LaporanModel> laporans;
   final int? selectedKategoriId;
   final String searchQuery;
+  final bool isOffline;
+  final bool isSyncing;
+  final DateTime? lastSync;
 
   const LaporanLoaded({
     required this.laporans,
     this.selectedKategoriId,
     this.searchQuery = '',
+    this.isOffline = false,
+    this.isSyncing = false,
+    this.lastSync,
   });
 }
 
@@ -35,13 +42,14 @@ class LaporanError extends LaporanState {
   const LaporanError(this.message, {this.requiresAuth = false});
 }
 
-/// Mengelola state CRUD Laporan Pungli dan lampiran bukti terkait.
+/// Mengelola state CRUD Laporan Pungli + Cache Offline SQLite + Sinkronisasi Otomatis.
 class LaporanCubit extends Cubit<LaporanState> {
   final ApiService _api;
+  final LocalDb _db;
   int? _activeKategoriId;
   String _activeQuery = '';
 
-  LaporanCubit(this._api) : super(const LaporanInitial());
+  LaporanCubit(this._api, this._db) : super(const LaporanInitial());
 
   int? get activeKategoriId => _activeKategoriId;
   String get activeQuery => _activeQuery;
@@ -65,32 +73,94 @@ class LaporanCubit extends Cubit<LaporanState> {
       _activeQuery = query;
     }
 
-    emit(const LaporanLoading());
-    try {
-      final token = await _api.getToken();
-      if (token == null || token.isEmpty) {
-        emit(
-          const LaporanError(
-            'Silakan login untuk melihat dan mengelola riwayat laporan Anda.',
-            requiresAuth: true,
-          ),
-        );
-        return;
-      }
+    final token = await _api.getToken();
+    if (token == null || token.isEmpty) {
+      emit(
+        const LaporanError(
+          'Silakan login untuk melihat dan mengelola riwayat laporan Anda.',
+          requiresAuth: true,
+        ),
+      );
+      return;
+    }
 
+    final cached = await _db.getLaporans(
+      idKategori: _activeKategoriId,
+      query: _activeQuery,
+    );
+    final allCached = (_activeKategoriId == null && _activeQuery.isEmpty)
+        ? cached
+        : await _db.getLaporans();
+    final lastSync = await _db.getLastSync();
+
+    if (allCached.isNotEmpty) {
+      emit(
+        LaporanLoaded(
+          laporans: cached,
+          selectedKategoriId: _activeKategoriId,
+          searchQuery: _activeQuery,
+          isSyncing: true,
+          lastSync: lastSync,
+        ),
+      );
+    } else {
+      emit(const LaporanLoading());
+    }
+
+    try {
       final list = await _api.getLaporans(
         idKategori: _activeKategoriId,
         query: _activeQuery,
       );
+      final now = DateTime.now();
+      if (_activeKategoriId == null && _activeQuery.isEmpty) {
+        await _db.replaceLaporans(list);
+      } else {
+        for (final item in list) {
+          await _db.saveLaporan(item);
+        }
+      }
+      await _db.saveLastSync(now);
+
       emit(
         LaporanLoaded(
           laporans: list,
           selectedKategoriId: _activeKategoriId,
           searchQuery: _activeQuery,
+          isOffline: false,
+          lastSync: now,
         ),
       );
     } on ApiException catch (e) {
-      emit(LaporanError(e.message, requiresAuth: e.isUnauthorized));
+      if (e.isNetworkError && (allCached.isNotEmpty || lastSync != null)) {
+        emit(
+          LaporanLoaded(
+            laporans: cached,
+            selectedKategoriId: _activeKategoriId,
+            searchQuery: _activeQuery,
+            isOffline: true,
+            lastSync: lastSync,
+          ),
+        );
+      } else {
+        emit(LaporanError(e.message, requiresAuth: e.isUnauthorized));
+      }
+    }
+  }
+
+  Future<LaporanModel?> loadLaporanDetail(int kodeLaporan) async {
+    try {
+      final detail = await _api.getLaporanDetail(kodeLaporan);
+      await _db.saveLaporan(detail);
+      return detail;
+    } on ApiException catch (e) {
+      if (e.isNetworkError) {
+        return _db.getLaporan(kodeLaporan);
+      }
+      if (e.statusCode == 404) {
+        await _db.deleteLaporan(kodeLaporan);
+      }
+      return null;
     }
   }
 
@@ -122,10 +192,16 @@ class LaporanCubit extends Cubit<LaporanState> {
         created = await _api.getLaporanDetail(created.kodeLaporan);
       }
 
+      await _db.saveLaporan(created);
       await loadLaporans();
       return (laporan: created, error: null);
     } on ApiException catch (e) {
-      return (laporan: null, error: e.message);
+      return (
+        laporan: null,
+        error: e.isNetworkError
+            ? 'Tidak ada koneksi. Pembuatan laporan baru hanya bisa dilakukan saat online.'
+            : e.message,
+      );
     }
   }
 
@@ -158,20 +234,29 @@ class LaporanCubit extends Cubit<LaporanState> {
         updated = await _api.getLaporanDetail(kodeLaporan);
       }
 
+      await _db.saveLaporan(updated);
       await loadLaporans();
       return (laporan: updated, error: null);
     } on ApiException catch (e) {
-      return (laporan: null, error: e.message);
+      return (
+        laporan: null,
+        error: e.isNetworkError
+            ? 'Tidak ada koneksi. Perubahan laporan hanya bisa dilakukan saat online.'
+            : e.message,
+      );
     }
   }
 
   Future<String?> deleteLaporan(int kodeLaporan) async {
     try {
       await _api.deleteLaporan(kodeLaporan);
+      await _db.deleteLaporan(kodeLaporan);
       await loadLaporans();
       return null;
     } on ApiException catch (e) {
-      return e.message;
+      return e.isNetworkError
+          ? 'Tidak ada koneksi. Penghapusan laporan hanya bisa dilakukan saat online.'
+          : e.message;
     }
   }
 
@@ -187,10 +272,16 @@ class LaporanCubit extends Cubit<LaporanState> {
         deskripsi: deskripsi,
       );
       final detail = await _api.getLaporanDetail(kodeLaporan);
+      await _db.saveLaporan(detail);
       await loadLaporans();
       return (laporan: detail, error: null);
     } on ApiException catch (e) {
-      return (laporan: null, error: e.message);
+      return (
+        laporan: null,
+        error: e.isNetworkError
+            ? 'Tidak ada koneksi. Upload bukti hanya bisa dilakukan saat online.'
+            : e.message,
+      );
     }
   }
 
@@ -201,16 +292,23 @@ class LaporanCubit extends Cubit<LaporanState> {
     try {
       await _api.deleteBukti(kodeBukti);
       final detail = await _api.getLaporanDetail(kodeLaporan);
+      await _db.saveLaporan(detail);
       await loadLaporans();
       return (laporan: detail, error: null);
     } on ApiException catch (e) {
-      return (laporan: null, error: e.message);
+      return (
+        laporan: null,
+        error: e.isNetworkError
+            ? 'Tidak ada koneksi. Penghapusan bukti hanya bisa dilakukan saat online.'
+            : e.message,
+      );
     }
   }
 
-  void clear() {
+  Future<void> clear() async {
     _activeKategoriId = null;
     _activeQuery = '';
+    await _db.clearLaporans();
     emit(
       const LaporanError(
         'Silakan login untuk melihat dan mengelola riwayat laporan Anda.',

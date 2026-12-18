@@ -41,7 +41,10 @@ class LaporanCard extends StatelessWidget {
                   StatusBadge(status: laporan.statusTindakan),
                   Text(
                     laporan.tanggal,
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.subtitleColor(context),
+                    ),
                   ),
                 ],
               ),
@@ -75,10 +78,10 @@ class LaporanCard extends StatelessWidget {
                           laporan.judul,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryDark,
+                            color: AppTheme.headingColor(context),
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -88,7 +91,7 @@ class LaporanCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13,
-                            color: Colors.grey.shade700,
+                            color: AppTheme.subtitleColor(context),
                             height: 1.35,
                           ),
                         ),
@@ -113,7 +116,7 @@ class LaporanCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey.shade700,
+                        color: AppTheme.subtitleColor(context),
                       ),
                     ),
                   ),
@@ -128,17 +131,17 @@ class LaporanCard extends StatelessWidget {
                   Chip(
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     visualDensity: VisualDensity.compact,
-                    backgroundColor: AppTheme.softBlue,
-                    avatar: const Icon(
+                    backgroundColor: AppTheme.softTint(context),
+                    avatar: Icon(
                       Icons.category_outlined,
                       size: 15,
-                      color: AppTheme.primaryDark,
+                      color: AppTheme.headingColor(context),
                     ),
                     label: Text(
                       laporan.namaKategori,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.primaryDark,
+                        color: AppTheme.headingColor(context),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -146,17 +149,17 @@ class LaporanCard extends StatelessWidget {
                   Chip(
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     visualDensity: VisualDensity.compact,
-                    backgroundColor: Colors.grey.shade100,
+                    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                     avatar: Icon(
                       Icons.attach_file_rounded,
                       size: 15,
-                      color: Colors.grey.shade700,
+                      color: AppTheme.subtitleColor(context),
                     ),
                     label: Text(
                       '${laporan.buktiList.length} Bukti',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey.shade800,
+                        color: AppTheme.subtitleColor(context),
                       ),
                     ),
                   ),

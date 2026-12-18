@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../config/app_theme.dart';
 import '../cubits/auth_cubit.dart';
+import '../cubits/theme_cubit.dart';
 import 'bukti_page.dart';
 import 'edukasi_darurat_pages.dart';
 
@@ -85,6 +86,7 @@ class ProfilPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authState = context.watch<AuthCubit>().state;
+    final isDark = context.watch<ThemeCubit>().isDark;
     final user = authState is AuthAuthenticated ? authState.user : null;
 
     return Scaffold(
@@ -98,22 +100,22 @@ class ProfilPage extends StatelessWidget {
               child: user == null
                   ? Column(
                       children: [
-                        const CircleAvatar(
+                        CircleAvatar(
                           radius: 32,
-                          backgroundColor: AppTheme.softBlue,
+                          backgroundColor: AppTheme.softTint(context),
                           child: Icon(
                             Icons.person_outline_rounded,
                             size: 36,
-                            color: AppTheme.primaryDark,
+                            color: AppTheme.headingColor(context),
                           ),
                         ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'Mode Tamu',
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryDark,
+                            color: AppTheme.headingColor(context),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -152,21 +154,23 @@ class ProfilPage extends StatelessWidget {
                             children: [
                               Text(
                                 user.name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
-                                  color: AppTheme.primaryDark,
+                                  color: AppTheme.headingColor(context),
                                 ),
                               ),
                               Text(
                                 user.email,
-                                style: TextStyle(color: Colors.grey.shade700),
+                                style: TextStyle(
+                                  color: AppTheme.subtitleColor(context),
+                                ),
                               ),
                               const SizedBox(height: 4),
                               Chip(
                                 label: Text('Role: ${user.role}'),
                                 visualDensity: VisualDensity.compact,
-                                backgroundColor: AppTheme.softBlue,
+                                backgroundColor: AppTheme.softTint(context),
                               ),
                             ],
                           ),
@@ -185,6 +189,21 @@ class ProfilPage extends StatelessWidget {
           Card(
             child: Column(
               children: [
+                SwitchListTile(
+                  secondary: Icon(
+                    isDark
+                        ? Icons.dark_mode_rounded
+                        : Icons.light_mode_rounded,
+                    color: AppTheme.primaryBlue,
+                  ),
+                  title: const Text('Mode Gelap (Dark Mode)'),
+                  subtitle: Text(
+                    isDark ? 'Tema gelap aktif (tersimpan)' : 'Tema terang aktif',
+                  ),
+                  value: isDark,
+                  onChanged: (_) => context.read<ThemeCubit>().toggleTheme(),
+                ),
+                const Divider(height: 1),
                 ListTile(
                   leading: const Icon(
                     Icons.photo_library_outlined,
@@ -241,25 +260,25 @@ class ProfilPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Card(
+          Card(
             child: Padding(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Identitas Pengembang (Praktikum PPBL Modul 12)',
+                    'Identitas Pengembang (Praktikum PPBL Modul 13)',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryDark,
+                      color: AppTheme.headingColor(context),
                     ),
                   ),
-                  SizedBox(height: 8),
-                  Text('Nama  : Ghazy Nabil Alghfari'),
-                  Text('NIM   : 707012400023'),
-                  Text('Kelas : D4SIKC (48-03)'),
-                  Text('Prodi : D4 Sistem Informasi Kota Cerdas'),
-                  Text('Kampus: Universitas Telkom (FIT)'),
+                  const SizedBox(height: 8),
+                  const Text('Nama  : Ghazy Nabil Alghfari'),
+                  const Text('NIM   : 707012400023'),
+                  const Text('Kelas : D4SIKC (48-03)'),
+                  const Text('Prodi : D4 Sistem Informasi Kota Cerdas'),
+                  const Text('Kampus: Universitas Telkom (FIT)'),
                 ],
               ),
             ),

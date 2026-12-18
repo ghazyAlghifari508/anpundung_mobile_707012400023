@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'bukti_model.dart';
 import 'kategori_model.dart';
 
@@ -61,6 +63,59 @@ class LaporanModel {
           : const [],
       createdAt: json['created_at']?.toString(),
       updatedAt: json['updated_at']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'kode_laporan': kodeLaporan,
+      'judul': judul,
+      'tanggal': tanggal,
+      'alamat': alamat,
+      'deskripsi': deskripsi,
+      'id_kategori': idKategori,
+      'user_id': userId,
+      'status_tindakan': statusTindakan,
+      'nama_kategori': kategori?.namaKategori,
+      'bukti_json': jsonEncode(buktiList.map((b) => b.toJson()).toList()),
+      'created_at': createdAt,
+      'updated_at': updatedAt,
+      'synced_at': DateTime.now().toIso8601String(),
+    };
+  }
+
+  factory LaporanModel.fromMap(Map<String, dynamic> map) {
+    final namaKat = map['nama_kategori'] as String?;
+    final rawBukti = map['bukti_json'] as String?;
+    List<BuktiModel> decodedBukti = const [];
+    if (rawBukti != null && rawBukti.isNotEmpty) {
+      final list = jsonDecode(rawBukti);
+      if (list is List) {
+        decodedBukti = list
+            .whereType<Map<String, dynamic>>()
+            .map(BuktiModel.fromJson)
+            .toList();
+      }
+    }
+
+    return LaporanModel(
+      kodeLaporan: map['kode_laporan'] as int,
+      judul: map['judul'] as String,
+      tanggal: map['tanggal'] as String,
+      alamat: map['alamat'] as String,
+      deskripsi: map['deskripsi'] as String,
+      idKategori: map['id_kategori'] as int,
+      userId: map['user_id'] as int,
+      statusTindakan: map['status_tindakan'] as String,
+      kategori: namaKat == null
+          ? null
+          : KategoriModel(
+              id: map['id_kategori'] as int,
+              namaKategori: namaKat,
+            ),
+      buktiList: decodedBukti,
+      createdAt: map['created_at'] as String?,
+      updatedAt: map['updated_at'] as String?,
     );
   }
 

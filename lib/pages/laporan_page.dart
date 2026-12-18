@@ -9,6 +9,7 @@ import '../cubits/laporan_cubit.dart';
 import '../models/laporan_model.dart';
 import '../widgets/anpundung_widgets.dart';
 import '../widgets/laporan_card.dart';
+import '../widgets/sync_status_bar.dart';
 import 'laporan_detail_page.dart';
 import 'laporan_form_page.dart';
 
@@ -107,6 +108,7 @@ class _LaporanPageState extends State<LaporanPage> {
       ),
       body: Column(
         children: [
+          const SyncStatusBar(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
             child: TextField(

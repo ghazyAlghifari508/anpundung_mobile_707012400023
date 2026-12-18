@@ -192,10 +192,10 @@ class BeritaDetailPage extends StatelessWidget {
                   children: [
                     Text(
                       berita.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.primaryDark,
+                        color: AppTheme.headingColor(context),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -203,7 +203,7 @@ class BeritaDetailPage extends StatelessWidget {
                       berita.content,
                       style: TextStyle(
                         fontSize: 14.5,
-                        color: Colors.grey.shade800,
+                        color: AppTheme.subtitleColor(context),
                         height: 1.6,
                       ),
                     ),

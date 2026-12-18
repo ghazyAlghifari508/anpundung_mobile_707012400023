@@ -115,12 +115,12 @@ class _LoginPageState extends State<LoginPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                const Text(
+                                Text(
                                   'Masuk Akun Pelapor',
                                   style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
-                                    color: AppTheme.primaryDark,
+                                    color: AppTheme.headingColor(context),
                                   ),
                                 ),
                                 const SizedBox(height: 16),
@@ -311,19 +311,19 @@ class _RegisterPageState extends State<RegisterPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
+                      Text(
                         'Buat Akun Pelapor Anpundung',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.primaryDark,
+                          color: AppTheme.headingColor(context),
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         'Identitas pelapor dilindungi untuk melaporkan praktik pungli di Bandung.',
                         style: TextStyle(
-                          color: Colors.grey.shade600,
+                          color: AppTheme.subtitleColor(context),
                           fontSize: 13,
                         ),
                       ),

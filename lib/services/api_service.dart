@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/api_config.dart';
 import '../models/berita_model.dart';
@@ -14,6 +13,7 @@ import '../models/kategori_model.dart';
 import '../models/laporan_model.dart';
 import '../models/upload_file_data.dart';
 import '../models/user_model.dart';
+import 'local_db.dart';
 
 /// Exception terstruktur untuk seluruh respons error REST API maupun jaringan.
 class ApiException implements Exception {
@@ -37,59 +37,22 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Layanan tunggal komunikasi HTTP & manajemen token lokal untuk Anpundung.
+/// Layanan tunggal komunikasi HTTP & manajemen token SQLite (`LocalDb`) untuk Anpundung.
 class ApiService {
-  static const String _tokenKey = 'auth_token';
-  static const String _userIdKey = 'user_id';
-  static const String _userNameKey = 'user_name';
-  static const String _userEmailKey = 'user_email';
-  static const String _userRoleKey = 'user_role';
-  static const String _savedBeritaKey = 'saved_berita_list';
-
   final http.Client _client;
+  final LocalDb db;
 
-  ApiService({http.Client? client}) : _client = client ?? http.Client();
+  ApiService({http.Client? client, LocalDb? db})
+      : _client = client ?? http.Client(),
+        db = db ?? LocalDb.instance;
 
-  Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
+  Future<String?> getToken() => db.getToken();
 
-  Future<String?> getToken() async {
-    final prefs = await _prefs;
-    final token = prefs.getString(_tokenKey);
-    return (token == null || token.isEmpty) ? null : token;
-  }
+  Future<UserModel?> getSavedUser() => db.getSessionUser();
 
-  Future<UserModel?> getSavedUser() async {
-    final prefs = await _prefs;
-    final token = prefs.getString(_tokenKey);
-    if (token == null || token.isEmpty) return null;
-    return UserModel(
-      id: prefs.getInt(_userIdKey) ?? 0,
-      name: prefs.getString(_userNameKey) ?? 'Warga Bandung',
-      email: prefs.getString(_userEmailKey) ?? '',
-      role: prefs.getString(_userRoleKey) ?? 'user',
-      token: token,
-    );
-  }
+  Future<void> _saveSession(UserModel user) => db.saveSession(user);
 
-  Future<void> _saveSession(UserModel user) async {
-    final prefs = await _prefs;
-    if (user.token.isNotEmpty) {
-      await prefs.setString(_tokenKey, user.token);
-    }
-    await prefs.setInt(_userIdKey, user.id);
-    await prefs.setString(_userNameKey, user.name);
-    await prefs.setString(_userEmailKey, user.email);
-    await prefs.setString(_userRoleKey, user.role);
-  }
-
-  Future<void> clearSession() async {
-    final prefs = await _prefs;
-    await prefs.remove(_tokenKey);
-    await prefs.remove(_userIdKey);
-    await prefs.remove(_userNameKey);
-    await prefs.remove(_userEmailKey);
-    await prefs.remove(_userRoleKey);
-  }
+  Future<void> clearSession() => db.clearSession();
 
   Future<Map<String, String>> _buildHeaders({
     bool withAuth = true,
@@ -375,25 +338,10 @@ class ApiService {
     return BeritaModel.fromJson(data);
   }
 
-  Future<List<BeritaModel>> getSavedBerita() async {
-    final prefs = await _prefs;
-    final raw = prefs.getString(_savedBeritaKey);
-    if (raw == null || raw.isEmpty) return [];
-    final decoded = jsonDecode(raw);
-    if (decoded is! List) return [];
-    return decoded
-        .whereType<Map<String, dynamic>>()
-        .map(BeritaModel.fromJson)
-        .toList();
-  }
+  Future<List<BeritaModel>> getSavedBerita() => db.getSavedBerita();
 
-  Future<void> saveSavedBerita(List<BeritaModel> list) async {
-    final prefs = await _prefs;
-    await prefs.setString(
-      _savedBeritaKey,
-      jsonEncode(list.map((e) => e.toMap()).toList()),
-    );
-  }
+  Future<void> saveSavedBerita(List<BeritaModel> list) =>
+      db.saveSavedBerita(list);
 
   Future<void> sendKontak({
     required String nama,

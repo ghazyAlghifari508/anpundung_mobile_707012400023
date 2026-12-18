@@ -193,22 +193,22 @@ class KategoriPage extends StatelessWidget {
                     margin: const EdgeInsets.only(bottom: 14),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppTheme.softBlue,
+                      color: AppTheme.softTint(context),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(
                           Icons.link_rounded,
-                          color: AppTheme.primaryDark,
+                          color: AppTheme.headingColor(context),
                         ),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             'Ketuk kartu kategori untuk menyaring laporan pungli terkait kategori tersebut.',
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: AppTheme.primaryDark,
+                              color: AppTheme.headingColor(context),
                             ),
                           ),
                         ),
@@ -225,17 +225,17 @@ class KategoriPage extends StatelessWidget {
                         ),
                         onTap: () => onSelectKategoriForLaporan(kat.id),
                         leading: CircleAvatar(
-                          backgroundColor: AppTheme.softBlue,
-                          child: const Icon(
+                          backgroundColor: AppTheme.softTint(context),
+                          child: Icon(
                             Icons.folder_special_rounded,
-                            color: AppTheme.primaryDark,
+                            color: AppTheme.headingColor(context),
                           ),
                         ),
                         title: Text(
                           kat.namaKategori,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryDark,
+                            color: AppTheme.headingColor(context),
                           ),
                         ),
                         subtitle: Column(

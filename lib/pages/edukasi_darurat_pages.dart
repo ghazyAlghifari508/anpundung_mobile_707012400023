@@ -117,17 +117,17 @@ class _EdukasiPageState extends State<EdukasiPage> {
                     const SizedBox(height: 6),
                     Text(
                       m.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.primaryDark,
+                        color: AppTheme.headingColor(context),
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       m.desc,
                       style: TextStyle(
-                        color: Colors.grey.shade700,
+                        color: AppTheme.subtitleColor(context),
                         height: 1.45,
                       ),
                     ),
@@ -330,12 +330,12 @@ class _KontakAdminPageState extends State<KontakAdminPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
+                  Text(
                     'Hubungi Tim Anpundung',
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryDark,
+                      color: AppTheme.headingColor(context),
                     ),
                   ),
                   const SizedBox(height: 14),

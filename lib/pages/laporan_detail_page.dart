@@ -171,9 +171,18 @@ class _LaporanDetailPageState extends State<LaporanDetailPage> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: RefreshIndicator(
+        onRefresh: () async {
+          final updated = await context
+              .read<LaporanCubit>()
+              .loadLaporanDetail(_laporan.kodeLaporan);
+          if (updated != null && mounted) {
+            setState(() => _laporan = updated);
+          }
+        },
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -189,9 +198,12 @@ class _LaporanDetailPageState extends State<LaporanDetailPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Status Tindakan',
-                        style: TextStyle(fontSize: 12),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade800,
+                        ),
                       ),
                       Text(
                         _laporan.statusTindakan,
@@ -224,39 +236,42 @@ class _LaporanDetailPageState extends State<LaporanDetailPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    _laporan.judul,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryDark,
+                    Text(
+                      _laporan.judul,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.headingColor(context),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  _InfoRow(
-                    icon: Icons.calendar_today_rounded,
-                    label: 'Tanggal',
-                    value: _laporan.tanggal,
-                  ),
-                  const SizedBox(height: 8),
-                  _InfoRow(
-                    icon: Icons.location_on_outlined,
-                    label: 'Lokasi',
-                    value: _laporan.alamat,
-                  ),
-                  const Divider(height: 24),
-                  const Text(
-                    'Kronologi Kejadian',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryDark,
+                    const SizedBox(height: 12),
+                    _InfoRow(
+                      icon: Icons.calendar_today_rounded,
+                      label: 'Tanggal',
+                      value: _laporan.tanggal,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    _laporan.deskripsi,
-                    style: TextStyle(color: Colors.grey.shade800, height: 1.5),
-                  ),
+                    const SizedBox(height: 8),
+                    _InfoRow(
+                      icon: Icons.location_on_outlined,
+                      label: 'Lokasi',
+                      value: _laporan.alamat,
+                    ),
+                    const Divider(height: 24),
+                    Text(
+                      'Kronologi Kejadian',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.headingColor(context),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _laporan.deskripsi,
+                      style: TextStyle(
+                        color: AppTheme.subtitleColor(context),
+                        height: 1.5,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -270,17 +285,17 @@ class _LaporanDetailPageState extends State<LaporanDetailPage> {
                 children: [
                   Text(
                     'Bukti Lampiran (${_laporan.buktiList.length})',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryDark,
+                      color: AppTheme.headingColor(context),
                     ),
                   ),
                   const SizedBox(height: 10),
                   if (_laporan.buktiList.isEmpty)
                     Text(
                       'Belum ada bukti yang dilampirkan pada laporan ini.',
-                      style: TextStyle(color: Colors.grey.shade600),
+                      style: TextStyle(color: AppTheme.subtitleColor(context)),
                     )
                   else
                     ..._laporan.buktiList.map(
@@ -288,7 +303,7 @@ class _LaporanDetailPageState extends State<LaporanDetailPage> {
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: AppTheme.surfaceBg,
+                          color: Theme.of(context).scaffoldBackgroundColor,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -343,13 +358,13 @@ class _LaporanDetailPageState extends State<LaporanDetailPage> {
                                   ),
                                   if (b.deskripsi != null &&
                                       b.deskripsi!.isNotEmpty)
-                                    Text(
-                                      b.deskripsi!,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey.shade700,
+                                      Text(
+                                        b.deskripsi!,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppTheme.subtitleColor(context),
+                                        ),
                                       ),
-                                    ),
                                 ],
                               ),
                             ),
@@ -395,6 +410,7 @@ class _LaporanDetailPageState extends State<LaporanDetailPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

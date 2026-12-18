@@ -62,12 +62,12 @@ class _BuktiPageState extends State<BuktiPage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'Unggah Bukti Laporan',
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryDark,
+                    color: AppTheme.headingColor(context),
                   ),
                 ),
                 const SizedBox(height: 14),

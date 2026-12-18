@@ -41,8 +41,46 @@ class BuktiModel {
       deskripsi: json['deskripsi']?.toString(),
       laporanJudul: nestedLaporan is Map<String, dynamic>
           ? nestedLaporan['judul']?.toString()
-          : null,
+          : json['laporan_judul']?.toString(),
       createdAt: json['created_at']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'kode_bukti': kodeBukti,
+      'kode_laporan': kodeLaporan,
+      'jenis': jenis,
+      'path_file': pathFile,
+      'file_url': fileUrl,
+      'deskripsi': deskripsi,
+      'laporan_judul': laporanJudul,
+      'created_at': createdAt,
+      'synced_at': DateTime.now().toIso8601String(),
+    };
+  }
+
+  Map<String, dynamic> toJson() => {
+    'kode_bukti': kodeBukti,
+    'kode_laporan': kodeLaporan,
+    'jenis': jenis,
+    'path_file': pathFile,
+    'file_url': fileUrl,
+    'deskripsi': deskripsi,
+    'laporan_judul': laporanJudul,
+    'created_at': createdAt,
+  };
+
+  factory BuktiModel.fromMap(Map<String, dynamic> map) {
+    return BuktiModel(
+      kodeBukti: map['kode_bukti'] as int,
+      kodeLaporan: map['kode_laporan'] as int,
+      jenis: map['jenis'] as String,
+      pathFile: map['path_file'] as String,
+      fileUrl: map['file_url'] as String?,
+      deskripsi: map['deskripsi'] as String?,
+      laporanJudul: map['laporan_judul'] as String?,
+      createdAt: map['created_at'] as String?,
     );
   }
 

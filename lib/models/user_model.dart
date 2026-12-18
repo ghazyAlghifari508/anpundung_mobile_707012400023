@@ -1,4 +1,4 @@
-/// Model akun pengguna Anpundung yang disimpan bersama token autentikasi.
+/// Model akun pengguna Anpundung yang disimpan bersama token autentikasi di SQLite.
 class UserModel {
   final int id;
   final String name;
@@ -30,6 +30,25 @@ class UserModel {
       role: (nestedUser['role'] ?? 'user').toString(),
       token: (json['token'] ?? nestedUser['api_token'] ?? fallbackToken ?? '')
           .toString(),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'user_id': id,
+      'name': name,
+      'email': email,
+      'role': role,
+    };
+  }
+
+  factory UserModel.fromMap(Map<String, dynamic> map) {
+    return UserModel(
+      id: map['user_id'] as int,
+      name: map['name'] as String,
+      email: map['email'] as String,
+      role: map['role'] as String,
+      token: (map['token'] as String?) ?? '',
     );
   }
 

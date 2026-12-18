@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../models/kategori_model.dart';
 import '../services/api_service.dart';
+import '../services/local_db.dart';
 
 sealed class KategoriState {
   const KategoriState();
@@ -17,7 +18,14 @@ class KategoriLoading extends KategoriState {
 
 class KategoriLoaded extends KategoriState {
   final List<KategoriModel> kategoris;
-  const KategoriLoaded(this.kategoris);
+  final bool isOffline;
+  final DateTime? lastSync;
+
+  const KategoriLoaded(
+    this.kategoris, {
+    this.isOffline = false,
+    this.lastSync,
+  });
 }
 
 class KategoriError extends KategoriState {
@@ -25,11 +33,12 @@ class KategoriError extends KategoriState {
   const KategoriError(this.message);
 }
 
-/// Mengelola data Kategori Pungli dan relasi jumlah laporan per kategori.
+/// Mengelola data Kategori Pungli (offline-first SQLite) dan relasi ke Laporan.
 class KategoriCubit extends Cubit<KategoriState> {
   final ApiService _api;
+  final LocalDb _db;
 
-  KategoriCubit(this._api) : super(const KategoriInitial());
+  KategoriCubit(this._api, this._db) : super(const KategoriInitial());
 
   List<KategoriModel> get currentKategoris => switch (state) {
     KategoriLoaded(:final kategoris) => kategoris,
@@ -37,12 +46,32 @@ class KategoriCubit extends Cubit<KategoriState> {
   };
 
   Future<void> loadKategoris() async {
-    emit(const KategoriLoading());
+    final cached = await _db.getKategoris();
+    final lastSync = await _db.getLastSync();
+    if (cached.isNotEmpty) {
+      emit(KategoriLoaded(cached, lastSync: lastSync));
+    } else if (state is KategoriInitial) {
+      emit(const KategoriLoading());
+    }
+
     try {
       final list = await _api.getKategoris();
-      emit(KategoriLoaded(list));
+      final now = DateTime.now();
+      await _db.replaceKategoris(list);
+      await _db.saveLastSync(now);
+      emit(KategoriLoaded(list, isOffline: false, lastSync: now));
     } on ApiException catch (e) {
-      emit(KategoriError(e.message));
+      if (cached.isNotEmpty) {
+        emit(
+          KategoriLoaded(
+            cached,
+            isOffline: e.isNetworkError,
+            lastSync: lastSync,
+          ),
+        );
+      } else {
+        emit(KategoriError(e.message));
+      }
     }
   }
 
@@ -58,7 +87,9 @@ class KategoriCubit extends Cubit<KategoriState> {
       await loadKategoris();
       return null;
     } on ApiException catch (e) {
-      return e.message;
+      return e.isNetworkError
+          ? 'Tidak ada koneksi. Penambahan kategori hanya bisa dilakukan saat online.'
+          : e.message;
     }
   }
 
@@ -76,7 +107,9 @@ class KategoriCubit extends Cubit<KategoriState> {
       await loadKategoris();
       return null;
     } on ApiException catch (e) {
-      return e.message;
+      return e.isNetworkError
+          ? 'Tidak ada koneksi. Perubahan kategori hanya bisa dilakukan saat online.'
+          : e.message;
     }
   }
 
@@ -86,7 +119,9 @@ class KategoriCubit extends Cubit<KategoriState> {
       await loadKategoris();
       return null;
     } on ApiException catch (e) {
-      return e.message;
+      return e.isNetworkError
+          ? 'Tidak ada koneksi. Penghapusan kategori hanya bisa dilakukan saat online.'
+          : e.message;
     }
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../models/bukti_model.dart';
 import '../models/upload_file_data.dart';
 import '../services/api_service.dart';
+import '../services/local_db.dart';
 
 sealed class BuktiState {
   const BuktiState();
@@ -18,7 +19,8 @@ class BuktiLoading extends BuktiState {
 
 class BuktiLoaded extends BuktiState {
   final List<BuktiModel> buktiList;
-  const BuktiLoaded(this.buktiList);
+  final bool isOffline;
+  const BuktiLoaded(this.buktiList, {this.isOffline = false});
 }
 
 class BuktiError extends BuktiState {
@@ -28,30 +30,44 @@ class BuktiError extends BuktiState {
   const BuktiError(this.message, {this.requiresAuth = false});
 }
 
-/// Mengelola galeri bukti unggahan yang berelasi dengan laporan pengguna.
+/// Mengelola galeri bukti unggahan (offline-first SQLite) yang berelasi dengan laporan pengguna.
 class BuktiCubit extends Cubit<BuktiState> {
   final ApiService _api;
+  final LocalDb _db;
 
-  BuktiCubit(this._api) : super(const BuktiInitial());
+  BuktiCubit(this._api, this._db) : super(const BuktiInitial());
 
   Future<void> loadBukti({int? kodeLaporan}) async {
-    emit(const BuktiLoading());
-    try {
-      final token = await _api.getToken();
-      if (token == null || token.isEmpty) {
-        emit(
-          const BuktiError(
-            'Silakan login untuk melihat bukti laporan yang telah diunggah.',
-            requiresAuth: true,
-          ),
-        );
-        return;
-      }
+    final token = await _api.getToken();
+    if (token == null || token.isEmpty) {
+      emit(
+        const BuktiError(
+          'Silakan login untuk melihat bukti laporan yang telah diunggah.',
+          requiresAuth: true,
+        ),
+      );
+      return;
+    }
 
+    final cached = await _db.getBukti(kodeLaporan: kodeLaporan);
+    if (cached.isNotEmpty) {
+      emit(BuktiLoaded(cached));
+    } else {
+      emit(const BuktiLoading());
+    }
+
+    try {
       final items = await _api.getBukti(kodeLaporan: kodeLaporan);
-      emit(BuktiLoaded(items));
+      if (kodeLaporan == null) {
+        await _db.replaceBukti(items);
+      }
+      emit(BuktiLoaded(items, isOffline: false));
     } on ApiException catch (e) {
-      emit(BuktiError(e.message, requiresAuth: e.isUnauthorized));
+      if (e.isNetworkError && cached.isNotEmpty) {
+        emit(BuktiLoaded(cached, isOffline: true));
+      } else {
+        emit(BuktiError(e.message, requiresAuth: e.isUnauthorized));
+      }
     }
   }
 
@@ -69,7 +85,9 @@ class BuktiCubit extends Cubit<BuktiState> {
       await loadBukti();
       return null;
     } on ApiException catch (e) {
-      return e.message;
+      return e.isNetworkError
+          ? 'Tidak ada koneksi. Upload bukti hanya bisa dilakukan saat online.'
+          : e.message;
     }
   }
 
@@ -79,7 +97,14 @@ class BuktiCubit extends Cubit<BuktiState> {
       await loadBukti();
       return null;
     } on ApiException catch (e) {
-      return e.message;
+      return e.isNetworkError
+          ? 'Tidak ada koneksi. Penghapusan bukti hanya bisa dilakukan saat online.'
+          : e.message;
     }
+  }
+
+  Future<void> clear() async {
+    await _db.clearBukti();
+    emit(const BuktiInitial());
   }
 }

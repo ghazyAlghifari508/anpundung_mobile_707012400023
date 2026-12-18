@@ -77,17 +77,20 @@ class StateMessageCard extends StatelessWidget {
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryDark,
+                    color: AppTheme.headingColor(context),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey.shade700, height: 1.4),
+                  style: TextStyle(
+                    color: AppTheme.subtitleColor(context),
+                    height: 1.4,
+                  ),
                 ),
                 if (actionLabel != null && onAction != null) ...[
                   const SizedBox(height: 16),
@@ -189,9 +192,9 @@ class UploadPickerSection extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w600,
-            color: AppTheme.primaryDark,
+            color: AppTheme.headingColor(context),
           ),
         ),
         const SizedBox(height: 8),
@@ -203,7 +206,7 @@ class UploadPickerSection extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: AppTheme.primaryBlue.withValues(alpha: 0.4),
@@ -217,18 +220,21 @@ class UploadPickerSection extends StatelessWidget {
                     color: AppTheme.primaryBlue,
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Pilih File Bukti (Foto / Video)',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.primaryDark,
+                      color: AppTheme.headingColor(context),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Format didukung: JPG, JPEG, PNG, MP4 (maks. 5 MB)',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.subtitleColor(context),
+                    ),
                   ),
                 ],
               ),
@@ -238,7 +244,7 @@ class UploadPickerSection extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppTheme.primaryBlue),
             ),

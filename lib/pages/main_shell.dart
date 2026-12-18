@@ -66,11 +66,12 @@ class _MainShellState extends State<MainShell> {
     context.read<DashboardCubit>().loadStats();
     context.read<KategoriCubit>().loadKategoris();
     context.read<BeritaCubit>().loadBerita();
-    if (context.read<AuthCubit>().isLoggedIn) {
+      if (context.read<AuthCubit>().isLoggedIn) {
       context.read<LaporanCubit>().loadLaporans();
       context.read<BuktiCubit>().loadBukti();
     } else {
       context.read<LaporanCubit>().clear();
+      context.read<BuktiCubit>().clear();
     }
   }
 
